@@ -1,0 +1,89 @@
+<UserControl x:Class="Translator.SettingsDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             MaxWidth="460"
+             FontFamily="{StaticResource UiFont}"
+             Foreground="{StaticResource TextBrush}"
+             AutomationProperties.Name="Settings"
+             KeyboardNavigation.TabNavigation="Cycle"
+             KeyboardNavigation.ControlTabNavigation="Cycle"
+             KeyboardNavigation.DirectionalNavigation="Contained"
+             PreviewKeyDown="Dialog_PreviewKeyDown">
+    <Grid>
+        <!-- Shadow on its own layer so the dialog's text keeps ClearType rendering -->
+        <Border Background="#FFFFFF" CornerRadius="8">
+            <Border.Effect>
+                <DropShadowEffect Color="#141E2D" BlurRadius="40" ShadowDepth="12" Direction="270" Opacity="0.25" />
+            </Border.Effect>
+        </Border>
+
+        <Border Background="#FFFFFF" BorderBrush="{StaticResource WindowBorderBrush}" BorderThickness="1" CornerRadius="8">
+            <StackPanel>
+                <StackPanel Margin="24,24,24,8">
+                    <TextBlock Text="Settings" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock Margin="0,4,0,0" FontSize="13" LineHeight="19" TextWrapping="Wrap"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               Text="Translations are made by an AI model. Add your own API key to use it." />
+
+                    <!-- AI provider -->
+                    <Label x:Name="ProviderLabel" Margin="0,18,0,6" Padding="0" FontSize="13" FontWeight="SemiBold"
+                           Content="AI provider" Target="{Binding ElementName=ProviderBox}" />
+                    <ComboBox x:Name="ProviderBox" Style="{StaticResource FieldComboBox}"
+                              AutomationProperties.LabeledBy="{Binding ElementName=ProviderLabel}"
+                              SelectionChanged="ProviderBox_SelectionChanged" />
+
+                    <!-- API key -->
+                    <Label x:Name="KeyLabel" Margin="0,18,0,6" Padding="0" FontSize="13" FontWeight="SemiBold"
+                           Content="API key" Target="{Binding ElementName=KeyPasswordBox}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid>
+                            <PasswordBox x:Name="KeyPasswordBox" Style="{StaticResource FieldPasswordBox}"
+                                         FontFamily="{StaticResource MonoFont}"
+                                         AutomationProperties.LabeledBy="{Binding ElementName=KeyLabel}"
+                                         PasswordChanged="Key_Changed" />
+                            <!-- Plain-text twin used while "Show" is on. Undo is off so the key is not kept in its history. -->
+                            <TextBox x:Name="KeyTextBox" Style="{StaticResource FieldTextBox}" Visibility="Collapsed"
+                                     FontFamily="{StaticResource MonoFont}" IsUndoEnabled="False"
+                                     AutomationProperties.LabeledBy="{Binding ElementName=KeyLabel}"
+                                     TextChanged="Key_Changed" />
+                            <TextBlock x:Name="KeyPlaceholder" Margin="11,0,0,1" VerticalAlignment="Center"
+                                       FontFamily="{StaticResource MonoFont}" FontSize="14"
+                                       Foreground="{StaticResource TextPlaceholderBrush}" IsHitTestVisible="False" />
+                        </Grid>
+                        <Button x:Name="ShowKeyButton" Grid.Column="1" Margin="6,0,0,0" Height="36" MinWidth="64"
+                                Content="Show" AutomationProperties.Name="Show API key"
+                                Style="{StaticResource SecondaryButton}" Click="ShowKeyButton_Click" />
+                    </Grid>
+                    <TextBlock Margin="0,6,0,0" FontSize="12" LineHeight="17" TextWrapping="Wrap"
+                               Foreground="{StaticResource TextSubtleBrush}"
+                               Text="Stored only on this device (Windows Credential Manager) and sent only to the provider you choose." />
+
+                    <!-- Test connection -->
+                    <DockPanel Margin="0,18,0,0">
+                        <Button x:Name="TestButton" DockPanel.Dock="Left" Content="Test connection" VerticalAlignment="Top"
+                                Style="{StaticResource SecondaryButton}" Click="TestButton_Click"
+                                ToolTip="Checks the key and model with a free request (no translation is billed)" />
+                        <TextBlock x:Name="TestStatusText" Margin="10,0,0,0" FontSize="13" TextWrapping="Wrap"
+                                   VerticalAlignment="Center" Foreground="{StaticResource TextSubtleBrush}"
+                                   AutomationProperties.LiveSetting="Polite" />
+                    </DockPanel>
+                </StackPanel>
+
+                <!-- Footer -->
+                <Border Margin="0,16,0,0" Padding="24,16" Background="{StaticResource WindowBgBrush}"
+                        BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0" CornerRadius="0,0,7,7">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="SaveButton" Content="Save" Style="{StaticResource DialogPrimaryButton}"
+                                Click="SaveButton_Click" />
+                        <Button x:Name="CancelButton" Content="Cancel" Margin="8,0,0,0"
+                                Style="{StaticResource DialogSecondaryButton}" Click="CancelButton_Click" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

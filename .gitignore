@@ -1,0 +1,12 @@
+# Build output
+bin/
+obj/
+
+# Network trace logs (contain the API key in plain text) and the config that turns them on
+*.log
+*.exe.config
+
+# Editor files
+.vs/
+*.suo
+*.user

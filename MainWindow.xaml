@@ -1,0 +1,217 @@
+<Window x:Class="Translator.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Translator"
+        Title="Translator"
+        Icon="Translator.ico"
+        Width="1040" Height="640" MinWidth="560" MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None" ResizeMode="CanResize"
+        Background="{StaticResource WindowBgBrush}"
+        FontFamily="{StaticResource UiFont}"
+        Foreground="{StaticResource TextBrush}"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+
+    <!-- Custom title bar: keeps native drag, snap, double-click maximize, Alt+Space menu and resize borders -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0"
+                      CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Border x:Name="RootBorder" BorderBrush="{StaticResource WindowBorderBrush}" BorderThickness="1">
+        <DockPanel>
+
+            <!-- ===== TitleBar ===== -->
+            <Border DockPanel.Dock="Top" Height="40" Background="{StaticResource TitlebarBgBrush}"
+                    BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button x:Name="MinimizeButton" Style="{StaticResource CaptionButton}" Content="&#xE921;"
+                                AutomationProperties.Name="Minimize" ToolTip="Minimize" Click="MinimizeButton_Click" />
+                        <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}" Content="&#xE922;"
+                                AutomationProperties.Name="Maximize" ToolTip="Maximize" Click="MaximizeButton_Click" />
+                        <Button x:Name="CloseButton" Style="{StaticResource CloseCaptionButton}" Content="&#xE8BB;"
+                                AutomationProperties.Name="Close" ToolTip="Close" Click="CloseButton_Click" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
+                        <!-- Translate glyph from the mockup -->
+                        <Viewbox Width="18" Height="18">
+                            <Canvas Width="24" Height="24">
+                                <Path Data="M4 5h9M8.5 3v2M6 5c1 3.5 3.5 6 7 7.5M11 5c-1 4-4 7-7 8.5M13 21l4-9 4 9M14.5 18h5"
+                                      Stroke="{StaticResource AccentBrush}" StrokeThickness="2"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock x:Name="AppTitle" Text="Translator" FontSize="13" Margin="10,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- ===== Content ===== -->
+            <!-- The inner border tracks the viewport height so the panes fill the window; when the window is
+                 shorter than the content's minimum (set in code), the ScrollViewer scrolls instead. -->
+            <Grid>
+            <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          Focusable="False">
+                <Border x:Name="ContentHost" Padding="24,20,24,24"
+                        Height="{Binding ViewportHeight, ElementName=Scroller}">
+                    <Grid x:Name="ContentGrid" MaxWidth="992">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="16" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="16" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Header + LanguagePicker + SettingsButton -->
+                        <Grid x:Name="HeaderGrid" Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="Translate text" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+
+                            <StackPanel x:Name="LanguagePicker" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock x:Name="TranslateToLabel" Text="Translate to" FontSize="13"
+                                           Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <Border Background="{StaticResource SegmentTrackBrush}" CornerRadius="6" Padding="3">
+                                    <StackPanel Orientation="Horizontal"
+                                                AutomationProperties.LabeledBy="{Binding ElementName=TranslateToLabel}">
+                                        <RadioButton x:Name="JapaneseButton" GroupName="TargetLanguage" Tag="ja"
+                                                     Style="{StaticResource SegmentButton}" Checked="LanguageButton_Checked" />
+                                        <RadioButton x:Name="EnglishButton" GroupName="TargetLanguage" Tag="en" Margin="2,0,0,0"
+                                                     Style="{StaticResource SegmentButton}" Checked="LanguageButton_Checked" />
+                                        <RadioButton x:Name="VietnameseButton" GroupName="TargetLanguage" Tag="vi" Margin="2,0,0,0"
+                                                     Style="{StaticResource SegmentButton}" Checked="LanguageButton_Checked" />
+                                    </StackPanel>
+                                </Border>
+                                <Grid Margin="10,0,0,0">
+                                    <Button x:Name="SettingsButton" Style="{StaticResource IconButton}" Content="&#xE713;"
+                                            ToolTip="Settings" Click="SettingsButton_Click" />
+                                    <!-- Warning dot while no API key is saved -->
+                                    <Ellipse x:Name="SettingsBadge" Width="10" Height="10" Margin="0,-4,-4,0"
+                                             HorizontalAlignment="Right" VerticalAlignment="Top"
+                                             Fill="{StaticResource WarningBrush}" Stroke="{StaticResource WindowBgBrush}"
+                                             StrokeThickness="2" IsHitTestVisible="False" />
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Panes: side by side; stacked below ~850px (rows/columns switched in code) -->
+                        <Grid x:Name="PanesGrid" Grid.Row="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition x:Name="PaneColumn0" Width="*" />
+                                <ColumnDefinition x:Name="PaneColumn1" Width="16" />
+                                <ColumnDefinition x:Name="PaneColumn2" Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition x:Name="PaneRow0" Height="*" />
+                                <RowDefinition x:Name="PaneRow1" Height="0" />
+                                <RowDefinition x:Name="PaneRow2" Height="0" />
+                            </Grid.RowDefinitions>
+
+                            <!-- InputPane -->
+                            <Border x:Name="InputPane" Style="{StaticResource InputPane}" Grid.Row="0" Grid.Column="0">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Top" Style="{StaticResource PaneHeader}">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource PaneMeta}">
+                                                <Run Text="Auto-detect · " /><Run x:Name="CharCount" Text="0" /><Run Text=" / 5000" />
+                                            </TextBlock>
+                                            <Label x:Name="InputLabel" Content="Input" Target="{Binding ElementName=InputBox}"
+                                                   Padding="0" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                    </Border>
+                                    <Border DockPanel.Dock="Bottom" Padding="10,8">
+                                        <Button x:Name="ClearButton" Content="Clear" HorizontalAlignment="Right"
+                                                Style="{StaticResource SecondaryButton}" Click="ClearButton_Click" />
+                                    </Border>
+                                    <TextBox x:Name="InputBox" Style="{StaticResource PaneTextBox}" MaxLength="5000"
+                                             AcceptsReturn="True" AcceptsTab="False"
+                                             Tag="Type or paste text here…"
+                                             AutomationProperties.LabeledBy="{Binding ElementName=InputLabel}"
+                                             PreviewKeyDown="InputBox_PreviewKeyDown" TextChanged="InputBox_TextChanged" />
+                                </DockPanel>
+                            </Border>
+
+                            <!-- OutputPane -->
+                            <Border x:Name="OutputPane" Style="{StaticResource OutputPane}" Grid.Row="0" Grid.Column="2">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Top" Style="{StaticResource PaneHeader}">
+                                        <DockPanel>
+                                            <TextBlock x:Name="StatusText" DockPanel.Dock="Right" Style="{StaticResource PaneMeta}"
+                                                       Margin="12,0,0,0" />
+                                            <TextBlock x:Name="TargetNameText" Style="{StaticResource PaneTitle}" />
+                                        </DockPanel>
+                                    </Border>
+                                    <Border DockPanel.Dock="Bottom" Padding="10,8">
+                                        <Button x:Name="CopyButton" Content="Copy" HorizontalAlignment="Right"
+                                                Style="{StaticResource SecondaryButton}" Click="CopyButton_Click" />
+                                    </Border>
+                                    <Grid>
+                                        <TextBox x:Name="OutputBox" Style="{StaticResource PaneTextBox}" IsReadOnly="True"
+                                                 IsReadOnlyCaretVisible="False" IsTabStop="True"
+                                                 AutomationProperties.Name="Translation"
+                                                 AutomationProperties.LiveSetting="Polite" />
+                                        <StackPanel x:Name="NeedKeyPanel" Margin="16,14,14,14" Visibility="Collapsed">
+                                            <TextBlock Text="Add your AI API key in Settings to start translating."
+                                                       FontSize="16" LineHeight="24" TextWrapping="Wrap"
+                                                       Foreground="{StaticResource TextPlaceholderBrush}" />
+                                            <Button x:Name="OpenSettingsButton" Content="Open settings" HorizontalAlignment="Left"
+                                                    Margin="0,12,0,0" Style="{StaticResource OutlineAccentButton}"
+                                                    Click="SettingsButton_Click" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Footer -->
+                        <DockPanel Grid.Row="4">
+                            <Button x:Name="TranslateButton" DockPanel.Dock="Right" Content="Translate" Margin="12,0,0,0"
+                                    Style="{StaticResource PrimaryButton}" Click="TranslateButton_Click" />
+                            <WrapPanel VerticalAlignment="Center" TextBlock.FontSize="13"
+                                       TextBlock.Foreground="{StaticResource TextMutedBrush}">
+                                <TextBlock Text="Press" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                <Border Style="{StaticResource Kbd}"><TextBlock Text="Enter" /></Border>
+                                <TextBlock Text="to translate  ·" Margin="5,0,5,0" VerticalAlignment="Center" />
+                                <Border Style="{StaticResource Kbd}"><TextBlock Text="Shift" /></Border>
+                                <TextBlock Text="+" Margin="5,0" VerticalAlignment="Center" />
+                                <Border Style="{StaticResource Kbd}"><TextBlock Text="Enter" /></Border>
+                                <TextBlock Text="for a new line" Margin="5,0,0,0" VerticalAlignment="Center" />
+                                <!-- Hidden when the shortcut could not be registered -->
+                                <StackPanel x:Name="HotkeyHint" Orientation="Horizontal">
+                                    <TextBlock Text="·  Select text in any app and press" Margin="5,0,5,0" VerticalAlignment="Center" />
+                                    <Border Style="{StaticResource Kbd}"><TextBlock Text="Ctrl" /></Border>
+                                    <TextBlock Text="+" Margin="5,0" VerticalAlignment="Center" />
+                                    <Border Style="{StaticResource Kbd}"><TextBlock Text="Alt" /></Border>
+                                    <TextBlock Text="+" Margin="5,0" VerticalAlignment="Center" />
+                                    <Border Style="{StaticResource Kbd}"><TextBlock Text="J" /></Border>
+                                </StackPanel>
+                            </WrapPanel>
+                        </DockPanel>
+                    </Grid>
+                </Border>
+            </ScrollViewer>
+
+            <!-- ===== SettingsDialog: modal over the window content (title bar stays usable) ===== -->
+            <Grid x:Name="SettingsOverlay" Background="#52141E2D" Visibility="Collapsed">
+                <ScrollViewer x:Name="OverlayScroller" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <Grid MinHeight="{Binding ViewportHeight, ElementName=OverlayScroller}">
+                        <local:SettingsDialog x:Name="SettingsPanel" Margin="24" VerticalAlignment="Center"
+                                              Saved="SettingsPanel_Saved" Cancelled="SettingsPanel_Cancelled" />
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+            </Grid>
+        </DockPanel>
+    </Border>
+</Window>
